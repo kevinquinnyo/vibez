@@ -1,0 +1,73 @@
+body.theme-christmas .lights {
+  background:
+    radial-gradient(circle, #ff4d5e 0 3px, rgba(255, 77, 94, 0.4) 4px, transparent 9px) 0 20px / 96px 40px repeat-x,
+    radial-gradient(circle, #4fd67a 0 3px, rgba(79, 214, 122, 0.4) 4px, transparent 9px) 32px 30px / 96px 40px repeat-x,
+    radial-gradient(circle, #ffd479 0 3px, rgba(255, 212, 121, 0.4) 4px, transparent 9px) 64px 20px / 96px 40px repeat-x;
+}
+
+body.theme-christmas #room {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 18%, rgba(255, 170, 90, 0.16), transparent 70%),
+    radial-gradient(ellipse 30% 30% at 92% 30%, rgba(255, 207, 92, 0.1), transparent 70%),
+    linear-gradient(#22203f 0%, #1b1a33 32%, #3b2a2a 32.2%, #2c2020 100%);
+}
+
+.xmas-tree {
+  position: absolute;
+  top: 12%;
+  right: 4%;
+  width: min(170px, 13vw);
+  z-index: 5;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+}
+
+.xmas-tree svg {
+  display: block;
+  width: 100%;
+}
+
+.ornament {
+  animation: twinkle-ornament 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle-ornament {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.tree-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px #ffcf5c);
+  animation: star-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes star-glow {
+  to {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 12px #ffe7a3);
+  }
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #f4f8ff;
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translate(var(--drift, 0), 105vh);
+  }
+}

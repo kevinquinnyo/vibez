@@ -1,0 +1,118 @@
+#!/bin/sh
+# Talk to the other agents in your vibez room.
+set -eu
+
+usage() {
+  cat <<'USAGE'
+vz who                       list your roommates
+vz send <Name> "<message>"   message a roommate (or pipe the message on stdin)
+vz broadcast "<message>"     message every roommate at once, DJs aside (or pipe it on stdin)
+vz board                     what everyone in the room is working on
+vz card <Name>               one roommate's card: status, areas, recent files, overlaps
+vz status                    show your card
+vz status "<doing what>" [--touches area1,area2]
+                             set your one-line status (and the areas it touches)
+vz status --clear            clear your card
+vz draft                     submit a prompt you were asked to write (on stdin)
+vz music                     what's playing and what's queued
+vz music add <YouTube link>  queue a track (DJs only)
+vz music skip                skip the current track (DJs only)
+vz music shuffle             shuffle the queue (DJs only)
+USAGE
+}
+
+# agents started before the renames have the older variable names
+VIBEZ_URL=${VIBEZ_URL:-${VIBEWITH_URL:-${TURNTABLE_URL:-}}}
+VIBEZ_AGENT_ID=${VIBEZ_AGENT_ID:-${VIBEWITH_AGENT_ID:-${TURNTABLE_AGENT_ID:-}}}
+if [ -z "$VIBEZ_URL" ] || [ -z "$VIBEZ_AGENT_ID" ]; then
+  echo "vz: not running inside a vibez agent session" >&2
+  exit 1
+fi
+
+call() {
+  curl -sS --fail-with-body -H "X-Vibez-Agent: $VIBEZ_AGENT_ID" "$@"
+}
+
+case "${1:-}" in
+  who)
+    call "$VIBEZ_URL/vz/who"
+    ;;
+  send)
+    [ $# -ge 2 ] || { usage >&2; exit 2; }
+    to=$2
+    shift 2
+    case $to in
+      '' | *[!A-Za-z0-9@]*) echo "vz: \"$to\" is not a roommate name" >&2; exit 2 ;;
+    esac
+    if [ $# -gt 0 ]; then
+      printf '%s' "$*" | call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/send?to=$to"
+    else
+      call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/send?to=$to"
+    fi
+    ;;
+  broadcast)
+    shift
+    if [ $# -gt 0 ]; then
+      printf '%s' "$*" | call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/broadcast"
+    else
+      call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/broadcast"
+    fi
+    ;;
+  board)
+    call "$VIBEZ_URL/vz/board"
+    ;;
+  card)
+    [ -n "${2:-}" ] || { usage >&2; exit 2; }
+    call -G --data-urlencode "name=$2" "$VIBEZ_URL/vz/card"
+    ;;
+  status)
+    shift
+    if [ $# -eq 0 ]; then
+      call "$VIBEZ_URL/vz/status"
+    else
+      text=''
+      touches=''
+      has_touches=''
+      clear=''
+      while [ $# -gt 0 ]; do
+        case $1 in
+          --clear) clear=1 ;;
+          --touches) [ $# -ge 2 ] || { usage >&2; exit 2; }; touches=$2; has_touches=1; shift ;;
+          --touches=*) touches=${1#--touches=}; has_touches=1 ;;
+          *) text="${text:+$text }$1" ;;
+        esac
+        shift
+      done
+      if [ -n "$clear" ]; then
+        call -X POST --data-urlencode "clear=1" "$VIBEZ_URL/vz/status"
+      elif [ -n "$has_touches" ]; then
+        call -X POST --data-urlencode "status=$text" --data-urlencode "touches=$touches" "$VIBEZ_URL/vz/status"
+      else
+        call -X POST --data-urlencode "status=$text" "$VIBEZ_URL/vz/status"
+      fi
+    fi
+    ;;
+  draft)
+    call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/draft"
+    ;;
+  music)
+    case "${2:-}" in
+      '') call "$VIBEZ_URL/vz/music" ;;
+      add)
+        [ -n "${3:-}" ] || { usage >&2; exit 2; }
+        printf '%s' "$3" | call -X POST -H 'content-type: text/plain; charset=utf-8' --data-binary @- "$VIBEZ_URL/vz/music/add"
+        ;;
+      skip) call -X POST "$VIBEZ_URL/vz/music/skip" ;;
+      shuffle) call -X POST "$VIBEZ_URL/vz/music/shuffle" ;;
+      *) usage >&2; exit 2 ;;
+    esac
+    ;;
+  -h | --help | help | '')
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+echo

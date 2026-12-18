@@ -1,0 +1,11 @@
+{
+  "playerName": "dj",
+  "defaultCwd": "~/dev",
+  "agentTypes": [
+    { "id": "claude", "name": "Claude Code", "command": "claude", "integration": "claude" },
+    { "id": "claude-dj", "name": "Claude DJ (Haiku)", "command": "claude --model haiku", "integration": "claude", "dj": true },
+    { "id": "codex", "name": "Codex", "command": "codex", "icon": { "builtin": "spark", "color": "#7ec8ff" } },
+    { "id": "aider", "name": "Aider", "command": "aider", "icon": { "builtin": "rocket", "color": "#ff9e6d" } },
+    { "id": "shell", "name": "Shell", "command": "zsh" }
+  ]
+}

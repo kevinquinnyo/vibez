@@ -1,0 +1,32 @@
+#!/bin/sh
+# Room sessions only (bin/ is on their PATH): runs the real claude with the room's hooks,
+# so a Claude started by hand in a shell agent still reports its state to the room.
+
+self_dir=$(cd "$(dirname "$0")" && pwd -P)
+real=""
+old_ifs=$IFS
+IFS=:
+for dir in $PATH; do
+  [ -n "$dir" ] && [ -x "$dir/claude" ] || continue
+  [ "$(cd "$dir" 2>/dev/null && pwd -P)" = "$self_dir" ] && continue
+  real="$dir/claude"
+  break
+done
+IFS=$old_ifs
+
+if [ -z "$real" ]; then
+  echo "claude: command not found" >&2
+  exit 127
+fi
+
+# claude takes one --settings, so a caller's own wins
+for arg in "$@"; do
+  case $arg in --settings | --settings=*) exec "$real" "$@" ;; esac
+done
+
+# the older names: agents started before the renames
+settings=${VIBEZ_CLAUDE_SETTINGS:-${VIBEWITH_CLAUDE_SETTINGS:-${TURNTABLE_CLAUDE_SETTINGS:-}}}
+if [ -n "$settings" ] && [ -f "$settings" ]; then
+  exec "$real" --settings "$settings" "$@"
+fi
+exec "$real" "$@"

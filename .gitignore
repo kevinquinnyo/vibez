@@ -1,0 +1,12 @@
+node_modules/
+web/dist/
+.vibez/
+vibez.config.json
+# names from before the rename
+.turntable/
+turntable.config.json
+
+# logos you add for your own tools stay local
+web/public/tools/*
+!web/public/tools/claude.svg
+!web/public/tools/claude-working.svg

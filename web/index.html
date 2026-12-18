@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vibez</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>" />
+  </head>
+  <body>
+    <div id="room">
+      <div class="lights" aria-hidden="true"></div>
+      <div id="decor" aria-hidden="true"></div>
+      <div id="jukebox" class="idle">
+        <div class="tv">
+          <div class="tv-screen">
+            <div id="yt-player"></div>
+            <div class="tv-idle">nothing on<br /><small>paste a YouTube link below</small></div>
+            <button class="tv-unmute" type="button" hidden>🔇 click to unmute</button>
+          </div>
+        </div>
+        <div class="now-playing"><span class="np-title">nothing playing</span><button class="np-like" type="button" aria-pressed="false" hidden>♡</button></div>
+        <div class="np-controls">
+          <button class="np-toggle" type="button" title="Play / pause" disabled>▶</button>
+          <button class="np-skip" type="button" title="Skip" disabled>⏭</button>
+          <button class="np-shuffle" type="button" title="Shuffle the queue" disabled>🔀</button>
+          <button class="np-maxlen" type="button" aria-pressed="true">⏱ 10m</button>
+          <input class="np-volume" type="range" min="0" max="100" title="Volume (just you)" />
+          <button class="np-tap" type="button" title="Tap along to the beat; working agents bob in time" disabled>tap ♩</button>
+        </div>
+        <form class="np-add">
+          <input name="url" placeholder="YouTube link, or a request for the DJs" autocomplete="off" spellcheck="false" />
+          <button type="submit" title="Queue a link, or send your request to a DJ">queue</button>
+          <button type="button" class="np-request" title="Ask a DJ for more music (or for what you typed)">📣</button>
+        </form>
+        <ol class="np-queue"></ol>
+        <details class="np-liked" hidden>
+          <summary>♥ liked <span class="np-liked-count"></span></summary>
+          <ul class="np-liked-list"></ul>
+        </details>
+      </div>
+      <div id="stage">
+        <div id="booth">
+          <div class="dj"></div>
+          <div class="co-djs"></div>
+          <div class="dj-name"></div>
+          <div id="green-room" hidden>
+            <div class="gr-label">green room</div>
+            <div class="gr-couch"><div class="gr-seats"></div></div>
+          </div>
+          <div class="booth-invites">
+            <button id="invite" type="button">+ invite agent</button>
+            <button id="invite-dj" type="button">+ invite DJ</button>
+          </div>
+        </div>
+      </div>
+      <div id="floor"></div>
+      <div id="empty-hint">The room is empty. Invite an agent from the booth.</div>
+    </div>
+
+    <div id="term-overlay">
+      <div class="term-panel">
+        <header>
+          <span class="term-title"></span>
+          <span class="term-hint">ctrl+] to return to the room</span>
+          <button class="term-save" type="button" title="Save this agent to invite again later">save as…</button>
+          <button class="term-kick" type="button">kick</button>
+          <button class="term-full" type="button" aria-label="Full screen" title="full screen">⤢</button>
+          <button class="term-close" type="button" aria-label="Back to the room" title="back to the room">×</button>
+        </header>
+        <div class="term-host"></div>
+      </div>
+    </div>
+
+    <dialog id="setup-cli">
+      <h2>One more thing: an agent</h2>
+      <p class="setup-text">The room is ready, but it found no coding agent on this computer to invite. vibez doesn't run models itself: it hosts agent programs, which sign in to your account or use an API key. Install one (any of these works), then check again.</p>
+      <ul class="setup-clis"></ul>
+      <p class="setup-text">Already have one somewhere else? Add it under <b>+ invite agent → edit types…</b></p>
+      <menu>
+        <button type="button" class="setup-later">Later</button>
+        <button type="button" class="setup-recheck primary">Check again</button>
+      </menu>
+    </dialog>
+
+    <dialog id="setup-welcome">
+      <h2>Welcome to vibez 🎧</h2>
+      <p class="setup-text">Want a quick tour? A DJ with random taste will join the booth and queue some music, and a tour guide agent will show you around by using the room with you.</p>
+      <p class="setup-text setup-small">Both run on <b class="setup-tool"></b>, so they use a little of your usage. The tour guide only reads; it doesn't change any files.</p>
+      <menu>
+        <button type="button" class="setup-skip">No thanks</button>
+        <button type="button" class="setup-start primary">Start the tour</button>
+      </menu>
+    </dialog>
+
+    <dialog id="spawn">
+      <form method="dialog">
+        <h2><span class="for-agent">Invite an agent</span><span class="for-dj">Invite a DJ</span></h2>
+        <div class="saved-agent-field for-agent" hidden>
+          <label>Saved agent <select name="saved"></select></label>
+          <button type="button" class="saved-delete" title="Forget this saved agent" hidden>delete</button>
+        </div>
+        <label class="with-action"
+          >Agent <select name="profile"></select>
+          <button type="button" class="manage-types" title="Add or change the programs you can invite">edit types…</button>
+        </label>
+        <label class="for-agent">Role <input name="name" placeholder="what it's working on (defaults to the folder name)" autocomplete="off" /></label>
+        <label class="for-dj vibe-field"
+          >Vibe
+          <textarea name="vibe" rows="3" maxlength="500" placeholder="personality and musical taste, e.g. a grumpy jazz purist who thinks anything after 1965 is noise"></textarea>
+          <button type="button" class="vibe-dice" title="Surprise me">🎲</button>
+        </label>
+        <div class="booth-full for-dj" hidden></div>
+        <label class="for-agent">Folder <input name="cwd" list="folder-suggestions" autocomplete="off" spellcheck="false" autocapitalize="off" /></label>
+        <datalist id="folder-suggestions"></datalist>
+        <div class="recent-folders for-agent" hidden></div>
+        <label class="for-agent for-shell"
+          >Then run <input name="run" placeholder="optional, e.g. claude --chrome" autocomplete="off" spellcheck="false" autocapitalize="off"
+        /></label>
+        <label class="for-agent"
+          >Initial prompt
+          <textarea name="prompt" rows="3" placeholder="optional: typed in for you once the agent has started"></textarea>
+        </label>
+        <menu>
+          <button value="cancel" type="submit" formnovalidate>Cancel</button>
+          <button value="spawn" type="submit" class="primary">Invite</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="agent-types">
+      <div class="types-view">
+        <h2>Agent types</h2>
+        <p class="field-help">The programs you can invite, and the ones the room recognizes on agents' laptops when you start them from a shell.</p>
+        <ul class="types-list"></ul>
+        <menu>
+          <button type="button" class="types-done">Done</button>
+          <button type="button" class="primary types-new">+ New agent type</button>
+        </menu>
+      </div>
+      <form class="type-form" hidden>
+        <h2 class="type-form-title">New agent type</h2>
+        <label>Name <input name="name" required maxlength="40" placeholder="e.g. Aider" autocomplete="off" /></label>
+        <label
+          >Command
+          <input name="command" placeholder="e.g. aider --model sonnet, or ~/bin/my-agent" autocomplete="off" spellcheck="false" autocapitalize="off"
+        /></label>
+        <p class="field-help">What runs when you invite it. Leave it empty to only recognize the program when you start it yourself in a Shell agent.</p>
+        <label
+          >Integration
+          <select name="integration">
+            <option value="generic">Generic: busy or idle from screen activity</option>
+            <option value="claude">Claude Code hooks: raised hands, questions, room intro</option>
+          </select>
+        </label>
+        <fieldset class="icon-picker">
+          <legend>Logo</legend>
+          <div class="icon-grid"></div>
+          <div class="icon-colors"></div>
+          <label class="icon-upload">Upload your own… <input type="file" accept=".svg,.png,.webp,.jpg,.jpeg,.gif" hidden /></label>
+        </fieldset>
+        <details>
+          <summary>Advanced</summary>
+          <label
+            >Recognize as <input name="match" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="from the command"
+          /></label>
+          <p class="field-help">A regular expression tested against the program in an agent's terminal. Empty uses <code class="derived"></code></p>
+          <label
+            >Environment
+            <textarea name="env" rows="3" placeholder="KEY=value, one per line" spellcheck="false"></textarea>
+          </label>
+          <label class="check"><input type="checkbox" name="dj" /> Preselect when inviting a DJ</label>
+          <label class="check"><input type="checkbox" name="remote" /> Runs its commands elsewhere (cloud VM, container, ssh)</label>
+          <p class="field-help">It can't run <code>vz</code> there, so it's taught to write requests like <code>[[vz who]]</code> in its replies, and vibez reads them off its screen.</p>
+        </details>
+        <menu>
+          <button type="button" class="type-delete">Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="type-back">Back</button>
+          <button type="submit" class="primary">Save</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="save-agent">
+      <form method="dialog">
+        <h2>Save <span class="save-handle"></span> for later</h2>
+        <label>Name <input name="name" required maxlength="40" placeholder="e.g. chrome-verifier" autocomplete="off" /></label>
+        <label>Agent <select name="profile"></select></label>
+        <label>Role <input name="role" autocomplete="off" /></label>
+        <label>Folder <input name="cwd" autocomplete="off" spellcheck="false" placeholder="empty: the room's default folder" /></label>
+        <label class="for-shell"
+          >Then run <input name="run" placeholder="typed into the shell at start, e.g. claude --chrome" autocomplete="off" spellcheck="false" autocapitalize="off"
+        /></label>
+        <label
+          >Initial prompt
+          <textarea name="prompt" rows="9"></textarea>
+        </label>
+        <div class="save-prompt-help">
+          <span class="save-prompt-source"></span>
+          <button type="button" class="save-ask">✨ Ask <span class="save-handle"></span> to write it</button>
+        </div>
+        <menu>
+          <button value="cancel" type="submit" formnovalidate>Cancel</button>
+          <button value="save" type="submit" class="primary">Save</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <div id="room-prefs">
+      <label title="Shrink agents as the floor fills up, based on your window size"><input type="checkbox" id="fit-crowd" /> shrink to fit</label>
+      <label>theme <select id="theme-picker"></select></label>
+    </div>
+    <div id="toast" role="status"></div>
+    <div id="offline">reconnecting to roomd…</div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
