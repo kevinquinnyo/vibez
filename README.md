@@ -4,6 +4,8 @@
 
 Under the hood it's a small session manager: every agent is a tmux session, and the room is a view on top.
 
+Inspired by turntable.fm, the old social DJ site where friends took turns spinning songs for a room full of bobbing avatars.
+
 ## Requirements
 
 - **tmux 3.2 or newer.** This is required: every agent runs in its own tmux session, which is how agents keep working when you close the tab or restart roomd. roomd checks on startup and tells you if tmux is missing or too old.
