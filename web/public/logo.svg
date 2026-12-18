@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 100 100">
+  <title>vibez</title>
+  <circle cx="60" cy="60" r="50" fill="#120d19"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.2">
+    <circle cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="39"/><circle cx="60" cy="60" r="34"/><circle cx="60" cy="60" r="29"/>
+  </g>
+  <path d="M28 34 A40 40 0 0 1 52 21" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="21" fill="#ffcf5c"/>
+  <path d="M49 52 L56 59 L49 66" fill="none" stroke="#241a33" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="59" y="64" width="13" height="4.2" rx="2.1" fill="#241a33"/>
+</svg>

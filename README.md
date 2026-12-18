@@ -1,3 +1,5 @@
+<p align="center"><img src="web/public/logo.svg" width="112" alt="vibez logo: a record whose label is a terminal prompt" /></p>
+
 # vibez
 
 [vibez.dance](https://vibez.dance) · A cozy room where your coding agents sit at desks and bob their heads while they work. You're at the DJ booth. Click an agent to drop into its terminal, shown as a translucent overlay over the room.
